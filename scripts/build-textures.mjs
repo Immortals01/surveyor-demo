@@ -21,7 +21,6 @@ const COLOR_LEVELS = [
   { level: 0, file: "lroc_color_poles_1k.jpg", tileSize: 128, quality: 82 },
   { level: 1, file: "lroc_color_poles_4k.tif", tileSize: 512, quality: 82 },
   { level: 2, file: "lroc_color_poles_8k.tif", tileSize: 1024, quality: 82 },
-  { level: 3, file: "lroc_color_poles_16k.tif", tileSize: 2048, quality: 80 },
 ];
 
 mkdirSync(OUT_MOON, { recursive: true });
@@ -151,7 +150,6 @@ async function buildHeightAndNormals() {
     { level: 0, tileSize: 128, quality: 92 },
     { level: 1, tileSize: 360, quality: 92 },
     { level: 2, tileSize: 720, quality: 94 },
-    { level: 3, tileSize: 1440, quality: 94 },
   ].filter((spec) => spec.tileSize <= Math.floor(W / COLS) * 2);
 
   for (const spec of normalSpecs) {

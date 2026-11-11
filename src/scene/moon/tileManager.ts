@@ -64,13 +64,11 @@ const DEFAULT_MANIFEST: MoonManifest = {
     { level: 0, tileSize: 128 },
     { level: 1, tileSize: 512 },
     { level: 2, tileSize: 1024 },
-    { level: 3, tileSize: 2048 },
   ],
   normalLevels: [
     { level: 0, tileSize: 128 },
     { level: 1, tileSize: 360 },
     { level: 2, tileSize: 720 },
-    { level: 3, tileSize: 1440 },
   ],
   hasStarMap: false,
 };
@@ -195,7 +193,7 @@ export class MoonTileManager {
 
   /**
    * Pre-warm highest-resolution color and normal tiles for a target (lat, lon)
-   * as soon as a camera flight begins so L3 textures are ready before arrival.
+   * as soon as a camera flight begins so L2 textures are ready before arrival.
    */
   preloadSite(lat: number, lon: number): void {
     const now = performance.now();
@@ -212,13 +210,13 @@ export class MoonTileManager {
 
     latLonToVector3(clampedLat, normLon, 1, _siteDir).normalize();
 
-    const maxColor = Math.min(
-      2,
-      Math.max(...this.manifest.colorLevels.map((l) => l.level), 1),
+    const maxColor = Math.max(
+      ...this.manifest.colorLevels.map((l) => l.level),
+      1,
     );
-    const maxNormal = Math.min(
-      2,
-      Math.max(...this.manifest.normalLevels.map((l) => l.level), 1),
+    const maxNormal = Math.max(
+      ...this.manifest.normalLevels.map((l) => l.level),
+      1,
     );
 
     for (const tile of this.tiles.values()) {
@@ -241,20 +239,6 @@ export class MoonTileManager {
       }
       if (this.hasLevel("normal", targetNormal)) {
         this.enqueue(tile, "normal", targetNormal, prio - 15);
-      }
-      if (
-        targetColor > 2 &&
-        !tile.colorByLevel.has(targetColor) &&
-        this.hasLevel("color", 2)
-      ) {
-        this.enqueue(tile, "color", 2, prio - 40);
-      }
-      if (
-        targetNormal > 2 &&
-        !tile.normalByLevel.has(targetNormal) &&
-        this.hasLevel("normal", 2)
-      ) {
-        this.enqueue(tile, "normal", 2, prio - 50);
       }
       this.notify(tile);
     }
@@ -314,13 +298,12 @@ export class MoonTileManager {
     const tanHalfFov = Math.tan((fovDeg * DEG) / 2);
 
     const maxAvailableColor = Math.min(
-      2,
       quality.maxColorLevel,
       Math.max(...this.manifest.colorLevels.map((l) => l.level), 0),
     );
-    const maxAvailableNormal = Math.min(
-      2,
-      Math.max(...this.manifest.normalLevels.map((l) => l.level), 0),
+    const maxAvailableNormal = Math.max(
+      ...this.manifest.normalLevels.map((l) => l.level),
+      0,
     );
 
     for (const tile of this.tiles.values()) {
@@ -397,12 +380,11 @@ export class MoonTileManager {
     }
 
     this.enforceBudget(2, quality.l2BudgetTiles);
-    this.enforceBudget(3, quality.l3BudgetTiles);
     this.pumpQueue();
   }
 
   /**
-   * Release high-resolution (L2/L3) GPU textures and cancel pending high-res
+   * Release high-resolution (L2) GPU textures and cancel pending high-res
    * downloads when switching away from this celestial body so inactive globes
    * do not retain hundreds of MB of VRAM.
    */
@@ -615,7 +597,7 @@ export class MoonTileManager {
 
       if (map.has(job.level) || loading.has(job.level)) continue;
 
-      // Drop stale L2/L3 jobs if the camera has already moved away from this tile
+      // Drop stale L2 jobs if the camera has already moved away from this tile
       if (
         job.level > 1 &&
         now >= job.tile.pinnedUntil &&

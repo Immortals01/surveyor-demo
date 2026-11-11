@@ -8,7 +8,7 @@ An interactive 3D lunar museum and guided story tour where **Lo-Ro** (an animate
 
 ## ✨ Key Features
 
-- **16K Quadtree-Tiled 3D Moon (`L0` → `L3`):** Built from NASA's Scientific Visualization Studio CGI Moon Kit (**SVS #4720**), combining LRO Wide Angle Camera (WAC) color mosaics with Lunar Orbiter Laser Altimeter (LOLA) elevation displacement and Lommel-Seeliger + Hapke lunar regolith reflectance shading.
+- **8K Progressive-Tiled 3D Moon (`L0` → `L2`):** Built from NASA's Scientific Visualization Studio CGI Moon Kit (**SVS #4720**), combining LRO Wide Angle Camera (WAC) color mosaics with Lunar Orbiter Laser Altimeter (LOLA) elevation displacement and Lommel-Seeliger + Hapke lunar regolith reflectance shading.
 - **Lo-Ro Orbital Storyteller & Dual-Voice Narration:**
   - **Lo-Ro** (your friendly gold-foiled orbiter guide) introduces each landing site from orbit.
   - **First-Person Equipment Memory Logs:** Hear the discarded machines speak in the first person through synthesized Apollo **Quindar tones** (`2525 Hz` / `2475 Hz`) and a vintage S-band radio telemetry filter.
@@ -31,7 +31,7 @@ An interactive 3D lunar museum and guided story tour where **Lo-Ro** (an animate
 
 | Portal | Dataset / Archive | Usage in Project |
 | :--- | :--- | :--- |
-| **NASA SVS** | [CGI Moon Kit (SVS #4720)](https://svs.gsfc.nasa.gov/4720/) — LRO WAC + LOLA DEM | 3D Moon color mosaic pyramid (`L0`–`L3`), tangent-space normal maps, and `height_1440x720.u16` elevation sampler |
+| **NASA SVS** | [CGI Moon Kit (SVS #4720)](https://svs.gsfc.nasa.gov/4720/) — LRO WAC + LOLA DEM | 3D Moon color mosaic pyramid (`L0`–`L2`), tangent-space normal maps, and `height_1440x720.u16` elevation sampler |
 | **NASA SVS** | [Deep Star Maps 2020 (SVS #4851)](https://svs.gsfc.nasa.gov/4851/) | Physically accurate surrounding starfield |
 | **LROC / ASU** | [Wagner et al. (2017) *Icarus* 283](https://doi.org/10.1016/j.icarus.2016.05.011) & [LROC Featured Sites](https://www.lroc.asu.edu/featured_sites/) | Selenographic coordinates (`lat`, `lon`) and overhead NAC *Now* orbital imagery |
 | **NASA NSSDCA** | [Lunar Exploration Timeline & Spacecraft Catalog](https://nssdc.gsfc.nasa.gov/planetary/lunar/lunartimeline.html) | Mission IDs (`1969-059C`, `1971-063C`, etc.), landed masses, lifespans, and instrument telemetry |
@@ -66,7 +66,7 @@ All required optimized WebP textures, `.u16` heightmaps, archival site thumbnail
 
 ```bash
 bun run assets:fetch      # Download raw NASA SVS #4720 TIFFs into raw/
-bun run assets:textures   # Slice L0-L3 WebP tiles, normals, and LOLA .u16 heightmap
+bun run assets:textures   # Slice L0-L2 WebP tiles, normals, and LOLA .u16 heightmap
 bun run assets:site-media # Fetch & optimize NASA archival Then/Now site images
 bun run assets:models     # Build/optimize spacecraft .glb models in public/models/
 bun run assets:narration  # Synthesize & master dual-voice audio narration in public/audio/narration/

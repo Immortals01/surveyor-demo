@@ -80,7 +80,7 @@ const EARTH_TILE_FRAGMENT = /* glsl */ `
     T = tLen > 1e-4 ? T / tLen : vec3(0.0, 0.0, -1.0);
     vec3 B = normalize(cross(geomN, T));
 
-    // Perturb surface normal in tangent space using L0-L3 high-res C1 B-spline GEBCO normal tiles
+    // Perturb surface normal in tangent space using L0-L2 high-res C1 B-spline GEBCO normal tiles
     vec3 N = geomN;
     if (uHasNormal > 0.5) {
       vec3 mapN = texture2D(uNormalMap, vTileUv).xyz * 2.0 - 1.0;

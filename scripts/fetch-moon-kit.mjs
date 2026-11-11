@@ -22,7 +22,6 @@ const FILES = [
   { name: "ldem_4_uint.tif", url: `${BASE_URL}/ldem_4_uint.tif`, tier: "p0" },
   { name: "ldem_16_uint.tif", url: `${BASE_URL}/ldem_16_uint.tif`, tier: "p0" },
   { name: "lroc_color_poles_8k.tif", url: `${BASE_URL}/lroc_color_poles_8k.tif`, tier: "p1" },
-  { name: "lroc_color_poles_16k.tif", url: `${BASE_URL}/lroc_color_poles_16k.tif`, tier: "p1" },
   { name: "starmap_16k.jpg", url: STAR_16K_URL, tier: "p0", optional: true },
   { name: "starmap_2020_4k_gal.jpg", url: STAR_8K_URL, tier: "p0", optional: true },
   { name: "earth_atmos_2048.jpg", url: `${EARTH_BASE}/earth_atmos_2048.jpg`, tier: "p0", optional: true },

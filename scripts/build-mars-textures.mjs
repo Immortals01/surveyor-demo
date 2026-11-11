@@ -19,7 +19,6 @@ const COLOR_LEVELS = [
   { level: 0, tileSize: 128, quality: 82 },
   { level: 1, tileSize: 512, quality: 82 },
   { level: 2, tileSize: 1024, quality: 82 },
-  { level: 3, tileSize: 2048, quality: 80 },
 ];
 
 mkdirSync(OUT_MARS, { recursive: true });
@@ -49,7 +48,7 @@ async function buildMarsColorPyramid() {
     });
 
   if (allAlreadyExist) {
-    console.log("[mars-color] All L0-L3 tiles already built.");
+    console.log("[mars-color] All L0-L2 tiles already built.");
     return COLOR_LEVELS.map(({ level, tileSize }) => ({ level, tileSize }));
   }
 
@@ -195,7 +194,6 @@ async function buildMarsHeightAndNormals() {
     { level: 0, tileSize: 128, quality: 92 },
     { level: 1, tileSize: 360, quality: 92 },
     { level: 2, tileSize: 720, quality: 94 },
-    { level: 3, tileSize: 1440, quality: 94 },
   ].filter((spec) => spec.tileSize <= Math.floor(W / COLS) * 2);
 
   for (const spec of normalSpecs) {

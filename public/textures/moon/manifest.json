@@ -20,10 +20,6 @@
     {
       "level": 2,
       "tileSize": 1024
-    },
-    {
-      "level": 3,
-      "tileSize": 2048
     }
   ],
   "normalLevels": [
@@ -38,10 +34,6 @@
     {
       "level": 2,
       "tileSize": 720
-    },
-    {
-      "level": 3,
-      "tileSize": 1440
     }
   ],
   "hasStarMap": true

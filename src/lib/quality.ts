@@ -2,11 +2,10 @@ export type QualityTier = "low" | "medium" | "high";
 
 export interface QualitySpec {
   tier: QualityTier;
-  maxColorLevel: number; // L1=1 (4K), L2=2 (8K), L3=3 (16K)
+  maxColorLevel: number; // L1=1 (4K), L2=2 (8K)
   tileSegments: number;
   maxDpr: number;
   l2BudgetTiles: number;
-  l3BudgetTiles: number;
 }
 
 export const QUALITY_SPECS: Record<QualityTier, QualitySpec> = {
@@ -16,7 +15,6 @@ export const QUALITY_SPECS: Record<QualityTier, QualitySpec> = {
     tileSegments: 32,
     maxDpr: 1,
     l2BudgetTiles: 6,
-    l3BudgetTiles: 0,
   },
   medium: {
     tier: "medium",
@@ -24,7 +22,6 @@ export const QUALITY_SPECS: Record<QualityTier, QualitySpec> = {
     tileSegments: 48,
     maxDpr: 1.25,
     l2BudgetTiles: 16,
-    l3BudgetTiles: 0,
   },
   high: {
     tier: "high",
@@ -32,7 +29,6 @@ export const QUALITY_SPECS: Record<QualityTier, QualitySpec> = {
     tileSegments: 64,
     maxDpr: 1.5,
     l2BudgetTiles: 24,
-    l3BudgetTiles: 0,
   },
 };
 

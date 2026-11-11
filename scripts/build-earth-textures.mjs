@@ -19,7 +19,6 @@ const COLOR_LEVELS = [
   { level: 0, tileSize: 128, quality: 82 },
   { level: 1, tileSize: 512, quality: 82 },
   { level: 2, tileSize: 1024, quality: 82 },
-  { level: 3, tileSize: 2048, quality: 80 },
 ];
 
 mkdirSync(OUT_EARTH, { recursive: true });
@@ -49,7 +48,7 @@ async function buildEarthColorPyramid() {
     });
 
   if (allAlreadyExist) {
-    console.log("[earth-color] All L0-L3 tiles already built.");
+    console.log("[earth-color] All L0-L2 tiles already built.");
     return COLOR_LEVELS.map(({ level, tileSize }) => ({ level, tileSize }));
   }
 
@@ -165,7 +164,6 @@ async function buildEarthHeightAndNormals() {
     { level: 0, tileSize: 128, quality: 92 },
     { level: 1, tileSize: 360, quality: 92 },
     { level: 2, tileSize: 720, quality: 94 },
-    { level: 3, tileSize: 1440, quality: 94 },
   ];
 
   for (const spec of normalSpecs) {
@@ -176,7 +174,7 @@ async function buildEarthHeightAndNormals() {
 
   const maxNormalSize = normalSpecs[normalSpecs.length - 1].tileSize;
   console.log(
-    `[earth-normal] Generating C1 cubic B-spline normal pyramid up to L3 (${maxNormalSize}px/tile) from ${W}x${H} GEBCO DEM...`,
+    `[earth-normal] Generating C1 cubic B-spline normal pyramid up to L2 (${maxNormalSize}px/tile) from ${W}x${H} GEBCO DEM...`,
   );
 
   const DEG = Math.PI / 180;

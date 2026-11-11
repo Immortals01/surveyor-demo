@@ -223,13 +223,11 @@ vec3 regolithSamplePos = vSpherePos * 260.0;
         material.map = state.colorTex;
         uniformsRef.current.uColorRes.value = getTexWidth(
           state.colorTex,
-          state.colorLevel === 3
-            ? 2048
-            : state.colorLevel === 2
-              ? 1024
-              : state.colorLevel === 1
-                ? 512
-                : 128,
+          state.colorLevel === 2
+            ? 1024
+            : state.colorLevel === 1
+              ? 512
+              : 128,
         );
         material.color.set(
           debugTiles
@@ -245,13 +243,11 @@ vec3 regolithSamplePos = vSpherePos * 260.0;
         material.normalMap = state.normalTex;
         uniformsRef.current.uNormalRes.value = getTexWidth(
           state.normalTex,
-          state.normalLevel === 3
-            ? 1440
-            : state.normalLevel === 2
-              ? 720
-              : state.normalLevel === 1
-                ? 360
-                : 128,
+          state.normalLevel === 2
+            ? 720
+            : state.normalLevel === 1
+              ? 360
+              : 128,
         );
         if (!hadNormal) {
           material.needsUpdate = true;
