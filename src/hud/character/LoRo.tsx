@@ -73,9 +73,9 @@ export default function LoRo({ size = "lg" }: LoRoProps) {
         <Canvas
           className="pointer-events-none! absolute! inset-0"
           camera={{ position: [0, 0.14, 4.65], fov: 32 }}
-          dpr={[1, 1.5]}
+          dpr={1}
           frameloop={reduceMotion ? "demand" : "always"}
-          gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
+          gl={{ antialias: false, alpha: true, powerPreference: "low-power" }}
           onCreated={({ camera }) => camera.lookAt(0, 0.06, 0)}
         >
           <Suspense fallback={null}>

@@ -13,6 +13,8 @@ import {
   SphereGeometry,
   Vector3,
 } from "three";
+import { audioEngine } from "@/audio/AudioEngine";
+import { cancelSpeech, speakLine } from "@/audio/speech";
 import type { LunarSite } from "@/data/schema";
 import { cameraBus } from "@/engine/camera";
 import { CATEGORY_META } from "@/lib/constants";
@@ -178,6 +180,10 @@ export default function Marker({ site, heightReady }: MarkerProps) {
     (document.activeElement as HTMLElement | null)?.blur?.();
 
     const store = useAppStore.getState();
+    audioEngine.unlock(store.settings.muted);
+    audioEngine.playUiTick();
+    cancelSpeech();
+
     if (store.mode === "intro") {
       store.enterExplore(true);
     } else if (store.mode === "tour") {
@@ -194,6 +200,29 @@ export default function Marker({ site, heightReady }: MarkerProps) {
       store.setSunDirection(normalizeLon(site.lon - 18), 1.5);
     }
     store.selectSite(site.id);
+    if (site.tier === "hero") {
+      const line = site.loroIntro;
+      store.setLoRoMood(line.mood);
+      store.setDialogue({
+        lineId: line.id,
+        speaker: "loro",
+        speakerLabel:
+          store.celestialBody === "mars"
+            ? "SURVEYOR 3 · DEEP-SPACE MARS RELAY"
+            : store.celestialBody === "earth"
+              ? "SURVEYOR 3 · EARTH TELEMETRY LINK"
+              : "SURVEYOR 3 (1967)",
+        text: line.text,
+        sourceIds: line.sourceIds,
+        isRevealing: !store.settings.reduceMotion,
+        isSpeaking: true,
+      });
+      void speakLine(line).finally(() => {
+        useAppStore
+          .getState()
+          .patchDialogue({ isSpeaking: false, isRevealing: false });
+      });
+    }
     void cameraBus.flyToLatLon(site.lat, site.lon);
   };
 

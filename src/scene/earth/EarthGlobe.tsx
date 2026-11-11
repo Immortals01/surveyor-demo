@@ -344,7 +344,7 @@ export default function EarthGlobe() {
 
   useEffect(() => {
     const controller = new AbortController();
-    const maxAniso = Math.min(16, gl.capabilities.getMaxAnisotropy());
+    const maxAniso = Math.min(4, gl.capabilities.getMaxAnisotropy());
     const loaded: Texture[] = [];
 
     const loadTex = (

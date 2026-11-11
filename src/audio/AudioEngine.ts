@@ -11,9 +11,24 @@ class LunarAudioEngine {
   private muted = false;
   private activeVoiceElements = new Set<HTMLAudioElement>();
 
+  private htmlAudioPrimed = false;
+
   unlock(initialMuted = false): void {
     this.muted = initialMuted;
     if (typeof window === "undefined") return;
+
+    if (!this.htmlAudioPrimed && typeof Audio !== "undefined") {
+      this.htmlAudioPrimed = true;
+      try {
+        const silent = new Audio(
+          "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA",
+        );
+        silent.volume = 0;
+        void silent.play().catch(() => {});
+      } catch {
+        // ignore
+      }
+    }
 
     const AudioCtx =
       window.AudioContext ||

@@ -284,13 +284,13 @@ export default function Earth() {
     >
       <group ref={spinGroupRef} rotation={[0, 2.55, 0]}>
         <mesh material={earthMaterial} raycast={NOOP_RAYCAST}>
-          <sphereGeometry args={[EARTH_RADIUS, 48, 32]} />
+          <sphereGeometry args={[EARTH_RADIUS, 32, 24]} />
         </mesh>
       </group>
 
       {/* Soft Rayleigh atmospheric limb halo with zero outer-edge cutoff */}
       <mesh material={haloMaterial} raycast={NOOP_RAYCAST}>
-        <sphereGeometry args={[EARTH_RADIUS * 1.038, 48, 32]} />
+        <sphereGeometry args={[EARTH_RADIUS * 1.038, 32, 24]} />
       </mesh>
     </group>
   );

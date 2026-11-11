@@ -87,7 +87,7 @@ export class MoonTileManager {
   private manifest: MoonManifest = DEFAULT_MANIFEST;
   private manifestLoaded = false;
   private initPromise: Promise<MoonManifest> | null = null;
-  private maxAnisotropy = 8;
+  private maxAnisotropy = 4;
   private activeLoads = 0;
   private readonly maxConcurrent = 10;
   private queue: LoadJob[] = [];
@@ -124,7 +124,7 @@ export class MoonTileManager {
   }
 
   setMaxAnisotropy(aniso: number) {
-    this.maxAnisotropy = Math.max(1, Math.min(16, aniso));
+    this.maxAnisotropy = Math.max(1, Math.min(4, aniso));
   }
 
   init(): Promise<MoonManifest> {
@@ -164,14 +164,33 @@ export class MoonTileManager {
     return this.manifest;
   }
 
-  getBootStats(): { l0Loaded: number; l1Loaded: number; totalTiles: number } {
+  getBootStats(): {
+    l0Loaded: number;
+    l1Loaded: number;
+    totalTiles: number;
+    bootPending: number;
+  } {
     let l0Loaded = 0;
     let l1Loaded = 0;
+    let bootPending = 0;
     for (const tile of this.tiles.values()) {
       if (tile.colorByLevel.has(0)) l0Loaded++;
       if (tile.colorByLevel.has(1)) l1Loaded++;
+      if (tile.loadingColor.has(0) || tile.loadingColor.has(1)) {
+        bootPending++;
+      }
     }
-    return { l0Loaded, l1Loaded, totalTiles: this.tiles.size };
+    for (const job of this.queue) {
+      if (job.kind === "color" && (job.level === 0 || job.level === 1)) {
+        bootPending++;
+      }
+    }
+    return {
+      l0Loaded,
+      l1Loaded,
+      totalTiles: this.tiles.size,
+      bootPending,
+    };
   }
 
   /**
@@ -193,13 +212,13 @@ export class MoonTileManager {
 
     latLonToVector3(clampedLat, normLon, 1, _siteDir).normalize();
 
-    const maxColor = Math.max(
-      ...this.manifest.colorLevels.map((l) => l.level),
-      1,
+    const maxColor = Math.min(
+      2,
+      Math.max(...this.manifest.colorLevels.map((l) => l.level), 1),
     );
-    const maxNormal = Math.max(
-      ...this.manifest.normalLevels.map((l) => l.level),
-      1,
+    const maxNormal = Math.min(
+      2,
+      Math.max(...this.manifest.normalLevels.map((l) => l.level), 1),
     );
 
     for (const tile of this.tiles.values()) {
@@ -295,12 +314,13 @@ export class MoonTileManager {
     const tanHalfFov = Math.tan((fovDeg * DEG) / 2);
 
     const maxAvailableColor = Math.min(
+      2,
       quality.maxColorLevel,
       Math.max(...this.manifest.colorLevels.map((l) => l.level), 0),
     );
-    const maxAvailableNormal = Math.max(
-      ...this.manifest.normalLevels.map((l) => l.level),
-      0,
+    const maxAvailableNormal = Math.min(
+      2,
+      Math.max(...this.manifest.normalLevels.map((l) => l.level), 0),
     );
 
     for (const tile of this.tiles.values()) {

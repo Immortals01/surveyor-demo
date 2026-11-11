@@ -19,19 +19,22 @@ const EDGE_TTS_BIN = existsSync("/tmp/tts-venv/bin/edge-tts")
     ? LOCAL_EDGE_TTS
     : "edge-tts";
 
-// Extract all DialogueLine objects from heroSites.ts, marsHeroSites.ts, tourChapters.ts, marsTourChapters.ts, and Hud.tsx
+// Extract all DialogueLine objects from heroSites, marsHeroSites, earthHeroSites, tourChapters, marsTourChapters, earthTourChapters, IntroScreen, and Hud
 async function collectDialogueLines() {
   const files = [
     path.join(ROOT, "src/data/heroSites.ts"),
     path.join(ROOT, "src/data/marsHeroSites.ts"),
+    path.join(ROOT, "src/data/earthHeroSites.ts"),
     path.join(ROOT, "src/data/tourChapters.ts"),
     path.join(ROOT, "src/data/marsTourChapters.ts"),
+    path.join(ROOT, "src/data/earthTourChapters.ts"),
+    path.join(ROOT, "src/hud/intro/IntroScreen.tsx"),
     path.join(ROOT, "src/hud/Hud.tsx"),
   ];
 
   const lines = new Map();
   const blockRegex =
-    /\{\s*id:\s*"([^"]+)",\s*speaker:\s*"(loro|equipment)"(?:,\s*speakerLabel:\s*"[^"]*")?(?:,\s*mood:\s*"[^"]*")?,\s*text:\s*"((?:[^"\\]|\\.)*)"/g;
+    /\{\s*id:\s*"([^"]+)",\s*speaker:\s*"(loro|equipment)"(?:\s*as\s*const)?(?:,\s*speakerLabel:\s*"[^"]*")?(?:,\s*mood:\s*"[^"]*"(?:\s*as\s*const)?)?,\s*text:\s*"((?:[^"\\]|\\.)*)"/g;
 
   for (const file of files) {
     const src = await readFile(file, "utf8");

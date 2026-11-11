@@ -7,20 +7,22 @@ import {
 import { moonTileManager } from "@/scene/moon/tileManager";
 
 const MIN_BOOT_MS = 420;
-const MAX_BOOT_MS = 1200;
 const FADE_OUT_MS = 320;
 
 export default function LoadingScreen() {
   const [mounted, setMounted] = useState(true);
   const [fadingOut, setFadingOut] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [elapsedSec, setElapsedSec] = useState("0.0");
   const [tileStats, setTileStats] = useState(() =>
     moonTileManager.getBootStats(),
   );
   const [demReady, setDemReady] = useState(() => isHeightLoaded());
 
   useEffect(() => {
+    let demSettled = isHeightLoaded();
     void loadLunarHeightGrid().then((ok) => {
+      demSettled = true;
       if (ok) setDemReady(true);
     });
     void moonTileManager.init();
@@ -36,24 +38,31 @@ export default function LoadingScreen() {
       const hasDem = isHeightLoaded();
 
       setTileStats(stats);
+      setElapsedSec((elapsed / 1000).toFixed(1));
       if (hasDem) {
+        demSettled = true;
         setDemReady(true);
       }
 
       const l0Fraction =
         stats.totalTiles > 0 ? stats.l0Loaded / stats.totalTiles : 1;
-      const assetProgress = (hasDem ? 0.35 : 0) + l0Fraction * 0.65;
-      const timeProgress = Math.min(1, elapsed / MAX_BOOT_MS);
+      const l1Fraction =
+        stats.totalTiles > 0 ? Math.min(1, stats.l1Loaded / 16) : 1;
+      const assetProgress =
+        (demSettled ? 0.35 : 0) + l0Fraction * 0.4 + l1Fraction * 0.25;
       const minSweep = Math.min(1, elapsed / MIN_BOOT_MS);
 
-      const assetsReady = hasDem && stats.l0Loaded >= stats.totalTiles;
+      const tilesReady =
+        (stats.l0Loaded >= stats.totalTiles && stats.l1Loaded >= 16) ||
+        stats.bootPending === 0;
+      const assetsReady = demSettled && tilesReady;
       const nextProgress = assetsReady
         ? minSweep
-        : Math.min(0.99, Math.max(timeProgress, assetProgress * minSweep));
+        : Math.min(0.99, assetProgress * minSweep);
 
       setProgress(nextProgress);
 
-      if ((assetsReady && elapsed >= MIN_BOOT_MS) || elapsed >= MAX_BOOT_MS) {
+      if (assetsReady && elapsed >= MIN_BOOT_MS) {
         setProgress(1);
         setFadingOut(true);
         unmountTimer = window.setTimeout(() => {
@@ -74,35 +83,31 @@ export default function LoadingScreen() {
   if (!mounted) return null;
 
   const pct = Math.round(progress * 100);
-  const remainingSec = Math.max(
-    0,
-    ((1 - progress) * MAX_BOOT_MS) / 1000,
-  ).toFixed(1);
 
   const steps = [
     {
       code: "SYS-01",
       label: "LOLA 16-BIT ELEVATION DEM (1440×720)",
-      ready: demReady || progress > 0.45,
+      ready: demReady,
       detail: demReady ? "LOCKED" : "STREAMING",
     },
     {
       code: "SYS-02",
       label: "LROC WAC ALBEDO & NORMAL TILE MATRIX",
-      ready: tileStats.l0Loaded >= tileStats.totalTiles || progress > 0.65,
-      detail: `${Math.max(tileStats.l0Loaded, Math.min(tileStats.totalTiles, Math.floor(progress * tileStats.totalTiles)))}/${tileStats.totalTiles} TILES`,
+      ready: tileStats.l0Loaded >= tileStats.totalTiles,
+      detail: `${tileStats.l0Loaded}/${tileStats.totalTiles} TILES`,
     },
     {
       code: "SYS-03",
       label: "CELESTIAL SPHERE & EARTH 2K SHADERS",
-      ready: progress > 0.8,
-      detail: progress > 0.8 ? "COMPILED" : "RENDERING",
+      ready: tileStats.l1Loaded >= 8,
+      detail: tileStats.l1Loaded >= 8 ? "COMPILED" : "RENDERING",
     },
     {
       code: "SYS-04",
       label: "SURVEYOR 3 TELEMETRY & 3D ARTIFACT MESHES",
-      ready: progress >= 0.96,
-      detail: progress >= 0.96 ? "ONLINE" : "PRELOADING",
+      ready: tileStats.l1Loaded >= 16,
+      detail: tileStats.l1Loaded >= 16 ? "ONLINE" : "PRELOADING",
     },
   ];
 
@@ -137,7 +142,7 @@ export default function LoadingScreen() {
             <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-loro" />
             <span className="text-loro">LRO TELEMETRY DOWNLINK</span>
           </span>
-          <span>T-{remainingSec}S</span>
+          <span>T+{elapsedSec}S</span>
         </div>
 
         {/* Title */}

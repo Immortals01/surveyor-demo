@@ -80,7 +80,7 @@ export async function speakLine(
     cancelled = true;
   };
   try {
-    const manifest = await getNarrationManifest();
+    const manifest = cachedManifest ?? (await getNarrationManifest());
     if (signal?.aborted || cancelled) {
       cancelled = true;
       return false;
